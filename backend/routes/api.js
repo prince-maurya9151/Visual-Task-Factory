@@ -30,7 +30,7 @@ router.post('/tasks/generate', async (req, res) => {
         });
         saved += 1;
       } catch (e) {
-        if (e.code === 11000) dbDuplicates += 1; // same task already in DB
+        if (e.code === 11000) dbDuplicates += 1;
         else throw e;
       }
     }

@@ -1,14 +1,10 @@
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
 const Task = require('../models/Task');
 const Run = require('../models/Run');
 const py = require('../services/pythonClient');
 const evalJob = require('../services/evalJob');
 
 const router = express.Router();
-const UPLOADS = path.join(__dirname, '..', 'uploads');
 
 
 router.post('/tasks/generate', async (req, res) => {
@@ -19,7 +15,6 @@ router.post('/tasks/generate', async (req, res) => {
     let saved = 0;
     let dbDuplicates = 0;
     for (const t of tasks) {
-      const imageFile = `${crypto.randomUUID()}.png`;
       try {
         await Task.create({
           type: t.type,
@@ -28,12 +23,11 @@ router.post('/tasks/generate', async (req, res) => {
           params: t.params,
           question: t.question,
           groundTruth: t.groundTruth,
-          imageFile,
+          imageData: Buffer.from(t.image_b64, 'base64'),
           imageSha: t.imageSha,
           fingerprint: t.fingerprint,
           verified: t.verified,
         });
-        fs.writeFileSync(path.join(UPLOADS, imageFile), Buffer.from(t.image_b64, 'base64'));
         saved += 1;
       } catch (e) {
         if (e.code === 11000) dbDuplicates += 1; // same task already in DB
@@ -54,7 +48,20 @@ router.post('/tasks/generate', async (req, res) => {
   }
 });
 
-// ---------- List tasks ----------
+
+router.get('/images/:id', async (req, res) => {
+  try {
+    const t = await Task.findById(req.params.id).select('+imageData');
+    if (!t || !t.imageData) return res.status(404).end();
+    res.set('Content-Type', 'image/png');
+    res.set('Cache-Control', 'public, max-age=31536000');
+    res.send(t.imageData);
+  } catch {
+    res.status(404).end();
+  }
+});
+
+
 router.get('/tasks', async (req, res) => {
   const { type, difficulty, qtype } = req.query;
   const filter = {};
@@ -68,18 +75,16 @@ router.get('/tasks', async (req, res) => {
 router.delete('/tasks', async (_req, res) => {
   await Task.deleteMany({});
   await Run.deleteMany({});
-  for (const f of fs.readdirSync(UPLOADS)) if (f.endsWith('.png')) fs.unlinkSync(path.join(UPLOADS, f));
   res.json({ ok: true });
 });
 
-// ---------- Evaluation (runs in background, frontend polls) ----------
+
 router.post('/eval/run', async (_req, res) => {
   const started = await evalJob.start();
   res.json({ started, state: evalJob.state });
 });
 router.get('/eval/status', (_req, res) => res.json(evalJob.state));
 
-// ---------- 4. Stats ----------
 const accuracyBy = (field) =>
   Task.aggregate([
     { $unwind: '$results' },
@@ -133,7 +138,6 @@ router.get('/stats', async (_req, res) => {
   });
 });
 
-// ---------- Export dataset ----------
 router.get('/export', async (_req, res) => {
   const tasks = await Task.find().lean();
   res.setHeader('Content-Disposition', 'attachment; filename=visual-tasks-dataset.json');

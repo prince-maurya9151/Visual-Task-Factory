@@ -1,5 +1,4 @@
-
-export const API = "http://localhost:5000";
+export const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 async function req(path, options = {}) {
   const res = await fetch(`${API}/api${path}`, {
@@ -26,4 +25,4 @@ export const startEval = () => req("/eval/run", { method: "POST" });
 export const evalStatus = () => req("/eval/status");
 export const resetAll = () => req("/tasks", { method: "DELETE" });
 export const getExport = () => req("/export");
-export const imageUrl = (file) => `${API}/uploads/${file}`;
+export const imageUrl = (id) => `${API}/api/images/${id}`;

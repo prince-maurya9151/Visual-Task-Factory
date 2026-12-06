@@ -34,7 +34,7 @@ export default function Gallery({ tasks }) {
           const r = t.results[0];
           return (
             <article key={t._id} className={"task " + (r ? (r.correct ? "ok" : "bad") : "")}>
-              <img src={imageUrl(t.imageFile)} alt={t.question} loading="lazy" />
+              <img src={imageUrl(t._id)} alt={t.question} loading="lazy" />
               <div className="tags">
                 <span>{t.type}</span>
                 <span>{t.difficulty}</span>

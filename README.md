@@ -174,11 +174,6 @@ pip install -r requirements.txt
 
 Configure `python-services/.env`:
 
-```env
-GEMINI_API_KEY=your_google_ai_studio_key_here
-GEMINI_MODELS=gemini-3.6-flash,gemini-2.5-flash-lite,gemini-2.5-flash
-```
-
 Run the server:
 
 ```bash
@@ -198,7 +193,7 @@ Configure `backend/.env`:
 ```env
 PORT=5000
 MONGO_URI=mongodb:mongodb+srv://princemaurya9123_db_user:6W7GEo6yQ1zi9L5t@cluster0.pkrfr7p.mongodb.net/
-PYTHON_URL=http://127.0.0.1:8000
+PYTHON_URL=https://visual-task-factory-lirk.onrender.com
 EVAL_DELAY_MS=4000
 ```
 
@@ -217,6 +212,7 @@ npm run dev
 ```
 
 **[http://localhost:5173](http://localhost:5173)**
+\*\* Live Link: https://visual-task-factory-eta.vercel.app/
 
 ---
 

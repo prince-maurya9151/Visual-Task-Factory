@@ -126,7 +126,7 @@ Tracks batch generation health (`requested`, `generated`, `rejected`, `duplicate
 
 ## 🔌 API Reference
 
-### Node.js Backend (`http://localhost:5000/api`)
+### Node.js Backend (`https://visual-task-factory-1.onrender.com/api`)
 
 | Method   | Endpoint          | Description                                                                      |
 | :------- | :---------------- | :------------------------------------------------------------------------------- |
@@ -138,7 +138,7 @@ Tracks batch generation health (`requested`, `generated`, `rejected`, `duplicate
 | `GET`    | `/stats`          | Returns overall accuracy, rejection counts, and dimensional breakdowns.          |
 | `GET`    | `/export`         | Downloads the complete dataset and AI responses as a `.json` file.               |
 
-### Python Microservice (`http://localhost:8000`)
+### Python Microservice (`https://visual-task-factory-lirk.onrender.com`)
 
 | Method | Endpoint    | Description                                                           |
 | :----- | :---------- | :-------------------------------------------------------------------- |
